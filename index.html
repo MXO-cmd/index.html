@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MXO - Biografie</title>
+
+<!-- Moderne Schrift von Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* Galaxie-Hintergrund */
+  body, html {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    background: radial-gradient(ellipse at center, #0b0c1b 0%, #000000 100%);
+    overflow: hidden;
+  }
+  .stars {
+    width: 100%; height: 100%;
+    background: transparent url('https://cdn.pixabay.com/photo/2016/11/29/03/35/galaxy-1867611_960_720.png') no-repeat center center / cover;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: -1;
+    filter: brightness(0.6);
+  }
+
+  /* Logo Styling (MXO) */
+  header {
+    text-align: center;
+    margin-top: 4rem;
+    font-size: 5rem;
+    font-weight: 900;
+    letter-spacing: 15px;
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px #00f2fe);
+    user-select: none;
+  }
+
+  /* Links Container */
+  #links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 4rem auto;
+    max-width: 320px;
+  }
+  #links a {
+    display: block;
+    background: rgba(255,255,255,0.15);
+    padding: 16px 0;
+    margin: 14px 0;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #80d8ff;
+    font-size: 1.6rem;
+    font-weight: 600;
+    width: 100%;
+    text-align: center;
+    transition: background 0.3s, color 0.3s;
+    box-shadow: 0 0 8px rgba(128, 216, 255, 0.4);
+  }
+  #links a:hover {
+    background: rgba(128,216,255,0.3);
+    color: #d0f8ff;
+  }
+
+  /* Kleines Icon unten rechts */
+  #adminToggle {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    background-color: rgba(128,216,255,0.25);
+    border-radius: 50%;
+    color: white;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s;
+    z-index: 1000;
+    box-shadow: 0 0 10px #00f2fe;
+  }
+  #adminToggle:hover {
+    background-color: rgba(128,216,255,0.6);
+  }
+
+  /* Login & Admin Panel */
+  #loginPanel, #adminPanel {
+    width: 90%;
+    max-width: 400px;
+    margin: 2rem auto;
+    background: rgba(0,0,0,0.8);
+    padding: 25px 30px;
+    border-radius: 16px;
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1001;
+    box-shadow: 0 0 30px #00f2fe;
+  }
+  #loginPanel.active, #adminPanel.active {
+    display: block;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  input[type="text"], input[type="password"], input[type="url"] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 1.3rem;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+  }
+  button {
+    background-color: #4caf50;
+    border: none;
+    color: white;
+    padding: 12px 22px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+    background-color: #45a049;
+  }
+  #logoutBtn {
+    background-color: #f44336;
+    margin-top: 1.2rem;
+  }
+  #closeLogin, #closeAdmin {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #ccc;
+    font-size: 26px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  #closeLogin:hover, #closeAdmin:hover {
+    color: white;
+  }
+
+  /* Admin Panel: Links Input Styling */
+  #linksForm div {
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #linksForm input[type="text"], #linksForm input[type="url"] {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+  }
+  #linksForm input[type="text"] {
+    flex: 1.2;
+  }
+  #linksForm input[type="url"] {
+    flex: 2;
+  }
+  #linksForm button {
+    padding: 6px 12px;
+    font-size: 1.1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<header>MXO</header>
+
+<!-- Anzeige der Links -->
+<div id="links"></div>
+
+<!-- Kleines Admin Icon -->
+<div id="adminToggle" title="Admin Login">I</div>
+
+<!-- Login Panel -->
+<div id="loginPanel">
+  <button id="closeLogin" title="Schließen">&times;</button>
+  <h2>Admin Login</h2>
+  <label for="username">Benutzername:</label>
+  <input type="text" id="username" autocomplete="off" />
+  <label for="password">Passwort:</label>
+  <input type="password" id="password" autocomplete="off" />
+  <button id="loginBtn">Einloggen</button>
+  <p id="loginError" style="color:#f44336; display:none;">Falscher Benutzername oder Passwort.</p>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <button id="closeAdmin" title="Schließen">&times;</button>
+  <h2>Admin Panel</h2>
+  <p>Hier kannst du deine Links bearbeiten:</p>
+  <div id="linksForm"></div>
+  <button id="addLinkBtn">Link hinzufügen</button>
+  <button id="saveLinksBtn">Speichern</button>
+  <button id="logoutBtn">Logout</button>
+</div>
+
+<script>
+  const USERNAME = "B";
+  const PASSWORD = "Memo3838M";
+
+  const adminToggle = document.getElementById("adminToggle");
+  const loginPanel = document.getElementById("loginPanel");
+  const adminPanel = document.getElementById("adminPanel");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const loginError = document.getElementById("loginError");
+  const linksDiv = document.getElementById("links");
+  const linksFormDiv = document.getElementById("linksForm");
+  const addLinkBtn = document.getElementById("addLinkBtn");
+  const saveLinksBtn = document.getElementById("saveLinksBtn");
+  const closeLogin = document.getElementById("closeLogin");
+  const closeAdmin = document.getElementById("closeAdmin");
+
+  let links = [];
+
+  function loadLinks() {
+    const saved = localStorage.getItem("mxo_links");
+    if (saved) {
+      links = JSON.parse(saved);
+    } else {
+      links = [
+        {name: "Discord", url: "https://discord.com/"},
+        {name: "Instagram", url: "https://instagram.com/"},
+        {name: "YouTube", url: "https://youtube.com/"}
+      ];
+    }
+  }
+
+  function showLinks() {
+    linksDiv.innerHTML = "";
+    if (links.length === 0) {
+      linksDiv.innerHTML = "<p>Keine Links vorhanden.</p>";
+      return;
+    }
+    links.forEach(link => {
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = link.name;
+      linksDiv.appendChild(a);
+    });
+  }
+
+  function showLinksForm() {
+    linksFormDiv.innerHTML = "";
+    links.forEach((link, index) => {
+      const wrapper = document.createElement("div");
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.value = link.name;
+      nameInput.placeholder = "Name (z.B. Discord)";
+
+      const urlInput = document.createElement("input");
+      urlInput.type = "url";
+      urlInput.value = link.url;
+      urlInput.placeholder = "URL (z.B. https://discord.com)";
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "✖";
+      delBtn.style.backgroundColor = "#f44336";
+      delBtn.style.border = "none";
+      delBtn.style.color = "white";
+      delBtn.style.cursor = "pointer";
+      delBtn.style.borderRadius = "6px";
+      delBtn.style.padding = "4px 10px";
+
+      delBtn.onclick = () => {
+        links.splice(index, 1);
+        showLinksForm();
+      };
+
+      nameInput.oninput = () => links[index].name = nameInput.value;
+      urlInput.oninput = () => links[index].url = urlInput.value;
+
+      wrapper.appendChild(nameInput);
+      wrapper.appendChild(urlInput);
+      wrapper.appendChild(delBtn);
+
+      linksFormDiv.appendChild(wrapper);
+    });
+  }
+
+  adminToggle.onclick = () => {
+    if(loginPanel.classList.contains("active") || adminPanel.classList.contains("active")) {
+      loginPanel.classList.remove("active");
+      adminPanel.classList.remove("active");
+    } else {
+      loginPanel.classList.add("active");
+    }
+  };
+
+  loginBtn.onclick = () => {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    if(user === USERNAME && pass === PASSWORD) {
+      loginError.style.display = "none";
+      loginPanel.classList.remove("active");
+      adminPanel.classList.add("active");
+      showLinksForm();
+    } else {
+      loginError.style.display = "block";
+    }
+  };
+
+  logoutBtn.onclick = () => {
+    adminPanel.classList.remove("active");
+    loginPanel.classList.add("active");
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+  };
+
+  addLinkBtn.onclick = () => {
+    links.push({name: "", url: ""});
+    showLinksForm();
+  };
+
+  saveLinksBtn.onclick = () => {
+    for(let link of links) {
+      if(link.name.trim() === "" || link.url.trim() === "") {
+        alert("Bitte fülle alle Linkfelder aus.");
+        return;
+      }
+    }
+    localStorage.setItem("mxo_links", JSON.stringify(links));
+    alert("Links gespeichert!");
+    showLinks();
+  };
+
+  closeLogin.onclick = () => {
+    loginPanel.classList.remove("active");
+  };
+  closeAdmin.onclick = () => {
+    adminPanel.classList.remove("active");
+  };
+
+  window.onload = () => {
+    loadLinks();
+    showLinks();
+  };
+</script>
+
+</body>
+</html>
+
